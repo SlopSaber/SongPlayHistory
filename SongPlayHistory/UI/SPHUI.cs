@@ -7,7 +7,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using HMUI;
 using IPA.Utilities;
-using BGLib.Polyglot;
 using IPA.Utilities.Async;
 using SiraUtil.Logging;
 using SongPlayHistory.Configuration;
