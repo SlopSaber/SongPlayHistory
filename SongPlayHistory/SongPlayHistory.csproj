@@ -32,6 +32,7 @@
       <Private>False</Private>
     </Reference>
     <Reference Include="BeatSaverVoting" HintPath="$(BeatSaberDir)\Plugins\BeatSaverVoting.dll">
+      <Aliases>Voting</Aliases>
       <Publicize>True</Publicize>
       <Private>False</Private>
     </Reference>

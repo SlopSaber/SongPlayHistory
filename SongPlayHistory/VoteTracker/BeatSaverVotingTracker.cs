@@ -1,9 +1,11 @@
-﻿using System;
+extern alias Voting;
+
+using System;
 using SiraUtil.Logging;
 using SongPlayHistory.Model;
 using Zenject;
-using BSVType = BeatSaverVoting.Plugin.VoteType;
-using BSVPlugin = BeatSaverVoting.Plugin;
+using BSVType = Voting::BeatSaverVoting.Plugin.VoteType;
+using BSVPlugin = Voting::BeatSaverVoting.Plugin;
 
 namespace SongPlayHistory.VoteTracker
 {
