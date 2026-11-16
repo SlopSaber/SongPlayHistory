@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -181,7 +181,7 @@ namespace SongPlayHistory.UI
         {
             if (beatmap == null) return;
             _logger.Info("Updating SPH UI");
-            _logger.Debug($"{beatmap.songName} {beatmapKey.characteristic.SerializedName()} {beatmapKey.difficulty}");
+            _logger.Debug($"{beatmap.songName} {Legato.BeatmapKeyExtensions.CharacteristicSerializedName(beatmapKey)} {beatmapKey.difficulty}");
 
             var records = _recordsManager.GetRecords(beatmapKey);
             var stats = _playerDataModel.playerData.TryGetPlayerLevelStatsData(beatmapKey);

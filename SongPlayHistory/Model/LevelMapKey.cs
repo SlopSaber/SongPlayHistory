@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Text.RegularExpressions;
 
 namespace SongPlayHistory.Model
@@ -22,7 +22,7 @@ namespace SongPlayHistory.Model
         }
 
         public LevelMapKey(BeatmapKey beatmap)
-            : this(beatmap.levelId, beatmap.characteristic.SerializedName(), beatmap.difficulty)
+            : this(beatmap.levelId, Legato.BeatmapKeyExtensions.CharacteristicSerializedName(beatmap), beatmap.difficulty)
         {
         }
 

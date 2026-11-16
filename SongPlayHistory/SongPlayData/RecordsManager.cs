@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
@@ -114,15 +114,9 @@ namespace SongPlayHistory.SongPlayData
 
         public void SaveRecord(LevelCompletionResults result, LevelCompletionResultsExtraData extraData)
         {
-#if BEAT_SABER_1453
-            var multipliedScore = result.score.multiplied;
-            var modifiedScore = result.score.modified;
-            var missedCount = result.missedCutsCount;
-#else
-            var multipliedScore = result.multipliedScore;
-            var modifiedScore = result.modifiedScore;
-            var missedCount = result.missedCount;
-#endif
+            var multipliedScore = Legato.Gameplay.CompletionResultsAdapter.GetMultipliedScore(result);
+            var modifiedScore = Legato.Gameplay.CompletionResultsAdapter.GetModifiedScore(result);
+            var missedCount = Legato.Gameplay.CompletionResultsAdapter.GetMissedCount(result);
             var beatmapKey = extraData.SceneSetupData.beatmapKey;
             if (!beatmapKey.IsValid())
             {

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project>
   <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
 
@@ -138,6 +138,23 @@
   <ItemGroup>
     <PackageReference Include="BeatSaberModdingTools.Tasks" Version="2.0.0-beta7" PrivateAssets="all" IncludeAssets="build; contentfiles; analyzers; buildtransitive" />
     <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.1" PrivateAssets="all" />
+  </ItemGroup>
+  <PropertyGroup>
+    <GameVersion Condition="'$(GameVersion)' == ''">1.46.0</GameVersion>
+    <LegatoSourceVersion>1.45.3</LegatoSourceVersion>
+    <LegatoTargetVersion Condition="'$(LegatoTargetVersion)' == ''">$(GameVersion)</LegatoTargetVersion>
+    <LegatoReferenceRoot>$(GameDirectory)</LegatoReferenceRoot>
+    <OutputPath>bin\$(LegatoTargetVersion)\$(Configuration)\</OutputPath>
+    <LegatoEnablePolyfills>false</LegatoEnablePolyfills>
+    <LegatoEnableAutoAdapters>false</LegatoEnableAutoAdapters>
+    <LegatoEnableBeatmapKeys>true</LegatoEnableBeatmapKeys>
+    <LegatoEnableGameModes>true</LegatoEnableGameModes>
+    <LegatoEnableObjectDiscovery>true</LegatoEnableObjectDiscovery>
+    <LegatoEnableBsmlSettings>true</LegatoEnableBsmlSettings>
+    <LegatoManifestFile>manifest.json</LegatoManifestFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="LegatoBS" Version="0.1.2-local.51" PrivateAssets="all" />
   </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <Import Project="..\BSIPA.Layout.targets" Condition="Exists('$(GameDirectory)\IPA\Data\Managed\IPA.Loader.dll') OR Exists('$(BeatSaberDir)\IPA\Data\Managed\IPA.Loader.dll')" />

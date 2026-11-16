@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using BS_Utils.Gameplay;
 using SiraUtil.Logging;
 using SiraUtil.Submissions;
@@ -88,11 +88,7 @@ internal class SongPlayTracker : IInitializable, IDisposable
             return;
         }
 
-#if BEAT_SABER_1453
-        HandleLevelFinished(results, false, data.gameMode == GameMode.Party);
-#else
-        HandleLevelFinished(results, false, data.gameMode?.Equals("Party", StringComparison.OrdinalIgnoreCase) == true);
-#endif
+        HandleLevelFinished(results, false, Legato.GameModes.IsParty(data));
     }
 
     private void OnMultiplayerLevelDidFinish(MultiplayerLevelCompletionResults? results)

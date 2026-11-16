@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Reflection;
 using HarmonyLib;
@@ -83,7 +83,7 @@ namespace SongPlayHistory
 
         public static void OnUnpatch()
         {
-            foreach (var image in Resources.FindObjectsOfTypeAll<Image>())
+            foreach (var image in Legato.Unity.ObjectDiscovery.FindLoaded<Image>())
             {
                 if (image.name == "Vote")
                 {

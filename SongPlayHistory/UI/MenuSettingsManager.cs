@@ -1,4 +1,4 @@
-﻿using BeatSaberMarkupLanguage.Settings;
+using BeatSaberMarkupLanguage.Settings;
 using Zenject;
 
 namespace SongPlayHistory.UI;
@@ -16,6 +16,6 @@ internal class MenuSettingsManager: IInitializable
     
     public void Initialize()
     {
-        _bsmlSettings.AddSettingsMenu("Song Play History", "SongPlayHistory.UI.Settings.bsml", _settingsController);
+        Legato.Presentation.BsmlSettingsMenu.Add(_bsmlSettings, "Song Play History", "SongPlayHistory.UI.Settings.bsml", _settingsController);
     }
 }
