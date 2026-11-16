@@ -117,8 +117,8 @@ namespace SongPlayHistory.SongPlayData
             var multipliedScore = Legato.Gameplay.CompletionResultsAdapter.GetMultipliedScore(result);
             var modifiedScore = Legato.Gameplay.CompletionResultsAdapter.GetModifiedScore(result);
             var missedCount = Legato.Gameplay.CompletionResultsAdapter.GetMissedCount(result);
-            var beatmapKey = extraData.SceneSetupData.beatmapKey;
-            if (!beatmapKey.IsValid())
+            var beatmapKey = Legato.Gameplay.GameplaySceneAccess.Key(extraData.SceneSetupData);
+            if (!Legato.BeatmapKeyExtensions.IsValidKey(beatmapKey))
             {
                 _logger.Warn("Invalid BeatmapKey, not saving record.");
                 return;

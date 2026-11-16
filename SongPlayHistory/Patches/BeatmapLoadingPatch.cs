@@ -10,7 +10,7 @@ namespace SongPlayHistory.Patches;
 [HarmonyPatch(typeof(BeatmapObjectsInTimeRowProcessor), nameof(BeatmapObjectsInTimeRowProcessor.HandleCurrentTimeSliceAllNotesAndSlidersDidFinishTimeSlice))]
 public static class BeatmapLoadingPatch
 {
-    private static readonly MethodInfo ClampMethod = AccessTools.Method(typeof(Math), nameof(Math.Clamp),
+    private static readonly MethodInfo ClampMethod = AccessTools.Method(typeof(UnityEngine.Mathf), nameof(UnityEngine.Mathf.Clamp),
         new[] { typeof(int), typeof(int), typeof(int) });
 
     [HarmonyPrepare]

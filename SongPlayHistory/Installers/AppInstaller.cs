@@ -21,6 +21,7 @@ namespace SongPlayHistory.Installers
             Container.BindInstance(_config);
 
             Container.BindInterfacesTo<RecordsManager>().AsSingle();
+            Container.Bind<Legato.Beatmaps.BeatmapScoringDataLoader>().AsSingle();
             Container.BindInterfacesTo<ScoringCacheManager>().AsSingle();
             Container.BindInterfacesAndSelfTo<ExtraCompletionDataManager>().AsSingle();
 

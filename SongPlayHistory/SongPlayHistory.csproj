@@ -152,13 +152,16 @@
     <LegatoEnableLocalizationAliases>true</LegatoEnableLocalizationAliases>
     <LegatoEnableAutoAdapters>false</LegatoEnableAutoAdapters>
     <LegatoEnableBeatmapKeys>true</LegatoEnableBeatmapKeys>
+    <LegatoEnableLevelStatistics>true</LegatoEnableLevelStatistics>
+    <LegatoEnableCounterGameplay>true</LegatoEnableCounterGameplay>
+    <LegatoEnableResults>true</LegatoEnableResults>
     <LegatoEnableGameModes>true</LegatoEnableGameModes>
     <LegatoEnableObjectDiscovery>true</LegatoEnableObjectDiscovery>
     <LegatoEnableBsmlSettings>true</LegatoEnableBsmlSettings>
     <LegatoManifestFile>manifest.json</LegatoManifestFile>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="LegatoBS" Version="0.1.2-local.180" PrivateAssets="all" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-local.181" PrivateAssets="all" />
   </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <Import Project="..\BSIPA.Layout.targets" Condition="Exists('$(GameDirectory)\IPA\Data\Managed\IPA.Loader.dll') OR Exists('$(BeatSaberDir)\IPA\Data\Managed\IPA.Loader.dll')" />

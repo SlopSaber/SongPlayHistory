@@ -22,7 +22,7 @@ namespace SongPlayHistory.Model
         }
 
         public LevelMapKey(BeatmapKey beatmap)
-            : this(beatmap.levelId, Legato.BeatmapKeyExtensions.CharacteristicSerializedName(beatmap), beatmap.difficulty)
+            : this(Legato.BeatmapKeyExtensions.LevelId(beatmap), Legato.BeatmapKeyExtensions.CharacteristicSerializedName(beatmap), beatmap.difficulty)
         {
         }
 

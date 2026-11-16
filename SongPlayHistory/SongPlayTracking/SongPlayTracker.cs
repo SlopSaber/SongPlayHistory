@@ -62,7 +62,7 @@ internal class SongPlayTracker : IInitializable, IDisposable
             _multiplayerLevelEndActions.playerDidFinishEvent += OnMultiplayerLevelDidFinish;
         }
 
-        _previousLevelStatsData = CopyLevelStatsData(_playerDataModel.playerData.TryGetPlayerLevelStatsData(_sceneSetupData.beatmapKey));
+        _previousLevelStatsData = CopyLevelStatsData(Legato.Gameplay.LevelStatisticsAccess.TryGet(_playerDataModel.playerData, Legato.Gameplay.GameplaySceneAccess.Key(_sceneSetupData)));
     }
 
     void IDisposable.Dispose()

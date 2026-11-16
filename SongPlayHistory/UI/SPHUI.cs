@@ -134,12 +134,14 @@ namespace SongPlayHistory.UI
         }
         
         
+        private IDisposable? _difficultySubscription;
+
         public void Initialize()
         {
             if (_hoverHint == null || _playCount == null || _highScore == null) return;
             
-            _levelDetailViewController.didChangeDifficultyBeatmapEvent -= OnDifficultyChanged;
-            _levelDetailViewController.didChangeDifficultyBeatmapEvent += OnDifficultyChanged;
+            _difficultySubscription?.Dispose();
+            _difficultySubscription = Legato.UI.DifficultySelection.Subscribe(_levelDetailViewController, OnDifficultyChanged);
             _levelDetailViewController.didChangeContentEvent -= OnContentChanged;
             _levelDetailViewController.didChangeContentEvent += OnContentChanged;
             _resultsViewController.continueButtonPressedEvent -= OnPlayResultDismiss;
@@ -148,7 +150,8 @@ namespace SongPlayHistory.UI
 
         public void Dispose()
         {
-            _levelDetailViewController.didChangeDifficultyBeatmapEvent -= OnDifficultyChanged;
+            _difficultySubscription?.Dispose();
+            _difficultySubscription = null;
             _levelDetailViewController.didChangeContentEvent -= OnContentChanged;
             _resultsViewController.continueButtonPressedEvent -= OnPlayResultDismiss;
             
@@ -160,30 +163,30 @@ namespace SongPlayHistory.UI
         
         private void OnDifficultyChanged(StandardLevelDetailViewController controller)
         {
-            UpdateUI(controller.beatmapKey, controller.beatmapLevel);
+            UpdateUI(Legato.UI.DifficultySelection.Key(controller), controller.beatmapLevel);
         }
 
         private void OnContentChanged(StandardLevelDetailViewController controller, StandardLevelDetailViewController.ContentType contentType)
         {
             if (contentType == StandardLevelDetailViewController.ContentType.OwnedAndReady)
             {
-                UpdateUI(controller.beatmapKey, controller.beatmapLevel);
+                UpdateUI(Legato.UI.DifficultySelection.Key(controller), controller.beatmapLevel);
             }
         }
 
         private void OnPlayResultDismiss(ResultsViewController _)
         {
-            UpdateUI(_levelDetailViewController.beatmapKey, _levelDetailViewController.beatmapLevel);
+            UpdateUI(Legato.UI.DifficultySelection.Key(_levelDetailViewController), _levelDetailViewController.beatmapLevel);
         }
 
         private void UpdateUI(BeatmapKey beatmapKey, BeatmapLevel? beatmap)
         {
-            if (beatmap == null) return;
+            if (beatmap == null || !Legato.BeatmapKeyExtensions.IsValidKey(beatmapKey)) return;
             _logger.Info("Updating SPH UI");
             _logger.Debug($"{beatmap.songName} {Legato.BeatmapKeyExtensions.CharacteristicSerializedName(beatmapKey)} {beatmapKey.difficulty}");
 
             var records = _recordsManager.GetRecords(beatmapKey);
-            var stats = _playerDataModel.playerData.TryGetPlayerLevelStatsData(beatmapKey);
+            var stats = Legato.Gameplay.LevelStatisticsAccess.TryGet(_playerDataModel.playerData, beatmapKey);
             int? highScore = stats?.validScore == true ? stats.highScore : null;
             SetStats(beatmapKey, records.Count);
 
@@ -331,8 +334,8 @@ namespace SongPlayHistory.UI
 
         private void SetStats(BeatmapKey beatmap, int sphPlayCount)
         {
-            var playCount = _playerDataModel.playerData.levelsStatsData.TryGetValue(beatmap, out var data)
-                            && data.validScore
+            var data = Legato.Gameplay.LevelStatisticsAccess.TryGet(_playerDataModel.playerData, beatmap);
+            var playCount = data?.validScore == true
                 ? Math.Max(data.playCount, sphPlayCount)
                 : sphPlayCount;
             _playCount!.text = playCount.ToString();

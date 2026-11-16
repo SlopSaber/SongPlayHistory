@@ -15,14 +15,8 @@ namespace SongPlayHistory.SongPlayData;
 internal class ScoringCacheManager: IScoringCacheManager
 {
     [Inject]
-    private readonly BeatmapLevelsModel _beatmapLevelsModel = null!;
-    
-    [Inject]
-    private readonly BeatmapLevelsEntitlementModel _beatmapLevelsEntitlementModel = null!;
-    
-    [Inject]
-    private readonly BeatmapDataLoader _beatmapDataLoader = null!;
-    
+    private readonly Legato.Beatmaps.BeatmapScoringDataLoader _scoringDataLoader = null!;
+
     [Inject]
     private readonly SiraLog _logger = null!;
     
@@ -33,7 +27,7 @@ internal class ScoringCacheManager: IScoringCacheManager
 
     public Task<LevelScoringCache> GetScoringInfo(BeatmapKey beatmapKey, BeatmapLevel? beatmapLevel = null, CancellationToken cancellationToken = new())
     {
-        if (!beatmapKey.IsValid()) throw new ArgumentException("BeatmapKey is invalid", nameof(beatmapKey));
+        if (!Legato.BeatmapKeyExtensions.IsValidKey(beatmapKey)) throw new ArgumentException("BeatmapKey is invalid", nameof(beatmapKey));
 
         if (_cache.TryGetValue(beatmapKey, out var cache))
         {
@@ -167,38 +161,7 @@ internal class ScoringCacheManager: IScoringCacheManager
         var startTime = DateTime.Now;
 #endif
 
-        if (beatmapLevel == null)
-        {
-            _logger.Trace("BeatmapLevel is null, getting from BeatmapLevelsModel.");
-            beatmapLevel = _beatmapLevelsModel.GetBeatmapLevel(beatmapKey.levelId);
-            if (beatmapLevel == null)
-            {
-                _logger.Error("Failed to get BeatmapLevel.");
-                throw new Exception("Failed to get BeatmapLevel.");
-            }
-        }
-        
-        _logger.Trace("Loading beat map level data from BeatmapLevelsModel.");
-        var dataVersion = await _beatmapLevelsEntitlementModel.GetLevelDataVersionAsync(beatmapKey.levelId, cancellationToken);
-        var loadResult = await _beatmapLevelsModel.LoadBeatmapLevelDataAsync(beatmapKey.levelId, dataVersion, cancellationToken);
-        if (loadResult.isError)
-        {
-            _logger.Error("Failed to get BeatmapLevelData.");
-            throw new Exception("Failed to load beat map level data.");
-        }
-        
-        var beatmapLevelData = loadResult.beatmapLevelData!;
-        
-        var beatmapData = await _beatmapDataLoader.LoadBeatmapDataAsync(
-                beatmapLevelData, 
-                beatmapKey, 
-                beatmapLevel.beatsPerMinute, 
-                false,
-                null,
-                null,
-                dataVersion,
-                null,
-                null);
+        var beatmapData = await _scoringDataLoader.Load(beatmapKey, beatmapLevel, cancellationToken);
 
         cancellationToken.ThrowIfCancellationRequested();
         
@@ -227,7 +190,7 @@ internal class ScoringCacheManager: IScoringCacheManager
 
 #if DEBUG
         var timeSpan = DateTime.Now - startTime;
-        _logger.Info($"Took {timeSpan.TotalSeconds:F3} sec to load scoring data for {beatmapLevel.songName} ({beatmapKey.beatmapCharacteristic.compoundIdPartName}{beatmapKey.difficulty.SerializedName()})");
+        _logger.Info($"Took {timeSpan.TotalSeconds:F3} sec to load scoring data for {beatmapLevel?.songName} ({Legato.BeatmapKeyExtensions.CharacteristicName(beatmapKey)}{beatmapKey.difficulty.SerializedName()})");
 #endif
         
         cancellationToken.ThrowIfCancellationRequested();
