@@ -62,7 +62,11 @@ namespace SongPlayHistory
             DebugLog($"DiTails: {DiTailsMetadata?.HVersion.ToString() ?? "not installed"}");
 
             zenjector.UseLogger(logger);
+#if LEGATO_BEFORE_MULTIPLAYER
+            zenjector.Install<SongPlayTrackingInstaller>(Location.StandardPlayer);
+#else
             zenjector.Install<SongPlayTrackingInstaller>(Location.MultiPlayer | Location.StandardPlayer);
+#endif
             zenjector.Install<MenuInstaller>(Location.Menu);
             zenjector.Install<AppInstaller>(Location.App, pluginConfig);
 

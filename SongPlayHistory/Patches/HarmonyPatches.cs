@@ -9,6 +9,11 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using static UnityEngine.Object;
+#if LEGATO_BEFORE_MULTIPLAYER
+using VoteBadgeImage = UnityEngine.UI.RawImage;
+#else
+using VoteBadgeImage = UnityEngine.UI.Image;
+#endif
 
 namespace SongPlayHistory
 {
@@ -30,11 +35,16 @@ namespace SongPlayHistory
         }
 
         [HarmonyAfter("com.kyle1413.BeatSaber.SongCore")]
-        public static void Postfix(LevelListTableCell __instance, BeatmapLevel? beatmapLevel, bool isFavorite, 
-            Image ____favoritesBadgeImage, TextMeshProUGUI? ____songBpmText)
+        public static void Postfix(LevelListTableCell __instance, BeatmapLevel? __0, bool isFavorite,
+            VoteBadgeImage ____favoritesBadgeImage
+#if !LEGATO_BEFORE_MULTIPLAYER
+            , TextMeshProUGUI? ____songBpmText
+#endif
+            )
         {
             if (!PluginConfig.Instance.ShowVotes) return;
-            if (beatmapLevel == null) return;
+            if (__0 == null) return;
+#if !LEGATO_BEFORE_MULTIPLAYER
             if (____songBpmText != null)
             {
                 if (float.TryParse(____songBpmText.text, out float bpm))
@@ -42,9 +52,10 @@ namespace SongPlayHistory
                     ____songBpmText.text = bpm.ToString("0");
                 }
             }
+#endif
 
-            Image? voteIcon = null;
-            foreach (var image in __instance.GetComponentsInChildren<Image>())
+            VoteBadgeImage? voteIcon = null;
+            foreach (var image in __instance.GetComponentsInChildren<VoteBadgeImage>())
             {
                 // For performance reason, avoid using Linq.
                 if (image.name == "Vote")
@@ -60,16 +71,16 @@ namespace SongPlayHistory
                 voteIcon.rectTransform.sizeDelta = new Vector2(2.5f, 2.5f);
             }
 
-            if (!isFavorite && InMenuVoteTrackingHelper.Instance?.TryGetVote(beatmapLevel, out var vote) == true)
+            if (!isFavorite && InMenuVoteTrackingHelper.Instance?.TryGetVote(__0, out var vote) == true)
             {
                 if (vote == VoteType.Upvote)
                 {
-                    voteIcon.sprite = _thumbsUp;
+                    SetVoteIcon(voteIcon, _thumbsUp);
                     voteIcon.color = _upColor;
                 }
                 else
                 {
-                    voteIcon.sprite = _thumbsDown;
+                    SetVoteIcon(voteIcon, _thumbsDown);
                     voteIcon.color = _downColor;
                 }
                 
@@ -81,9 +92,18 @@ namespace SongPlayHistory
             }
         }
 
+        private static void SetVoteIcon(VoteBadgeImage icon, Sprite? sprite)
+        {
+#if LEGATO_BEFORE_MULTIPLAYER
+            icon.texture = sprite?.texture;
+#else
+            icon.sprite = sprite;
+#endif
+        }
+
         public static void OnUnpatch()
         {
-            foreach (var image in Legato.Unity.ObjectDiscovery.FindLoaded<Image>())
+            foreach (var image in Legato.Unity.ObjectDiscovery.FindLoaded<VoteBadgeImage>())
             {
                 if (image.name == "Vote")
                 {

@@ -137,14 +137,18 @@ namespace SongPlayHistory.SongPlayData
             }
 
             // Cancelled.
+#if LEGATO_BEFORE_MULTIPLAYER
+            if (result.levelEndStateType == LevelCompletionResults.LevelEndStateType.None)
+#else
             if (result.levelEndStateType == LevelCompletionResults.LevelEndStateType.Incomplete)
+#endif
             {
                 return;
             }
             
             // We now keep failed records.
             var cleared = result.levelEndStateType == LevelCompletionResults.LevelEndStateType.Cleared;
-            var noFailEnabled = result.gameplayModifiers.noFailOn0Energy;
+            var noFailEnabled = ParamHelper.NoFailEnabled(result.gameplayModifiers);
             var energyDidReach0 = extraData.EnergyDidReach0;
             var failRecord = extraData.ScoringDataWhenEnergyReached0;
             
@@ -156,31 +160,17 @@ namespace SongPlayHistory.SongPlayData
             var time = DateTimeOffset.Now.ToUnixTimeMilliseconds();
             Record record;
             
-            if (cleared && energyDidReach0 && failRecord != null)
+            if ((cleared || noFailEnabled) && energyDidReach0 && failRecord is ScoreRecord failure)
             {
                 // use our tracked values at the time of soft fail
                 record = new Record
                 {
                     Date = time,
-                    ModifiedScore = failRecord.Value.ModifiedScore,
-                    RawScore = failRecord.Value.RawScore,
-                    LastNote = failRecord.Value.NotesPassed,
+                    ModifiedScore = failure.ModifiedScore,
+                    RawScore = failure.RawScore,
+                    LastNote = failure.NotesPassed,
                     Params = param,
-                    MaxRawScore = failRecord.Value.MaxRawScore
-                };
-            }
-            else if (!cleared && noFailEnabled && energyDidReach0 && failRecord != null)
-            {
-                // No fail is enabled and did soft fail, but level still failed (for example, the FailButton mod)
-                // ues our tracked values at the time of soft fail
-                record = new Record
-                {
-                    Date = time,
-                    ModifiedScore = failRecord.Value.ModifiedScore,
-                    RawScore = failRecord.Value.RawScore,
-                    LastNote = failRecord.Value.NotesPassed,
-                    Params = param,
-                    MaxRawScore = failRecord.Value.MaxRawScore
+                    MaxRawScore = failure.MaxRawScore
                 };
             }
             else

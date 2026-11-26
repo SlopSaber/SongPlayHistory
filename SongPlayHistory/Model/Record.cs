@@ -104,24 +104,39 @@ namespace SongPlayHistory.Model
 
     internal static class ParamHelper
     {
+        internal static bool NoFailEnabled(GameplayModifiers mods) =>
+#if LEGATO_BEFORE_MULTIPLAYER
+            mods.noFail;
+#else
+            mods.noFailOn0Energy;
+#endif
+
         internal static SongPlayParam ModsToParam(GameplayModifiers mods, bool softFailed)
         {
             SongPlayParam param = SongPlayParam.None;
             param |= mods.energyType == GameplayModifiers.EnergyType.Battery ? SongPlayParam.BatteryEnergy : 0;
-            param |= mods.noFailOn0Energy && softFailed ? SongPlayParam.NoFail : 0;
+#if LEGATO_BEFORE_MULTIPLAYER
+            param |= NoFailEnabled(mods) ? SongPlayParam.NoFail : 0;
+#else
+            param |= NoFailEnabled(mods) && softFailed ? SongPlayParam.NoFail : 0;
+#endif
             param |= mods.instaFail ? SongPlayParam.InstaFail : 0;
             param |= mods.enabledObstacleType == GameplayModifiers.EnabledObstacleType.NoObstacles ? SongPlayParam.NoObstacles : 0;
             param |= mods.noBombs ? SongPlayParam.NoBombs : 0;
             param |= mods.fastNotes ? SongPlayParam.FastNotes : 0;
             param |= mods.strictAngles ? SongPlayParam.StrictAngles : 0;
             param |= mods.disappearingArrows ? SongPlayParam.DisappearingArrows : 0;
+#if !LEGATO_BEFORE_MULTIPLAYER
             param |= mods.songSpeed == GameplayModifiers.SongSpeed.SuperFast ? SongPlayParam.SuperFastSong : 0;
+#endif
             param |= mods.songSpeed == GameplayModifiers.SongSpeed.Faster ? SongPlayParam.FasterSong : 0;
             param |= mods.songSpeed == GameplayModifiers.SongSpeed.Slower ? SongPlayParam.SlowerSong : 0;
             param |= mods.noArrows ? SongPlayParam.NoArrows : 0;
             param |= mods.ghostNotes ? SongPlayParam.GhostNotes : 0;
+#if !LEGATO_BEFORE_MULTIPLAYER
             param |= mods.smallCubes ? SongPlayParam.SmallCubes : 0;
             param |= mods.proMode ? SongPlayParam.ProMode : 0;
+#endif
             return param;
         } 
         

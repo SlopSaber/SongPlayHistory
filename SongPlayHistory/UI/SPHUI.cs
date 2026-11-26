@@ -45,7 +45,9 @@ namespace SongPlayHistory.UI
 
         private readonly HoverAreaState? _hoverAreaState;
 
+#if !LEGATO_BEFORE_MULTIPLAYER
         private readonly StatsHoverOrder? _hoverOrder;
+#endif
 
         private readonly TMP_Text? _playCount;
 
@@ -53,28 +55,39 @@ namespace SongPlayHistory.UI
         
         private CancellationTokenSource? _cts;
 
-        public SPHUI(PlatformLeaderboardViewController leaderboardViewController, StandardLevelDetailViewController levelDetailViewController,
+        public SPHUI(
+#if !LEGATO_BEFORE_MULTIPLAYER
+            PlatformLeaderboardViewController leaderboardViewController,
+#endif
+            StandardLevelDetailViewController levelDetailViewController,
             HoverHintController hoverHintController, SiraLog logger)
         {
             _levelDetailViewController = levelDetailViewController;
             _logger = logger;
             _hoverHintController = hoverHintController;
             
-            var levelStatsView = leaderboardViewController._levelStatsView;
-            var levelParamsPanel = levelDetailViewController._standardLevelDetailView._levelParamsPanel;
+            var detailView = levelDetailViewController._standardLevelDetailView;
+#if LEGATO_BEFORE_MULTIPLAYER
+            var levelStatsView = (RectTransform)detailView._playerStatsContainer.transform;
+#else
+            var levelStatsView = (RectTransform)leaderboardViewController._levelStatsView.transform;
+#endif
+            var levelParamsPanel = detailView._levelParamsPanel;
 
             try
             {
                 _logger.Info("Preparing SPU UI");
-                _hoverHint = PrepareHoverHint((RectTransform)levelStatsView.transform, levelParamsPanel);
+                _hoverHint = PrepareHoverHint(levelStatsView, levelParamsPanel);
                 _hoverHintController = _hoverHint.GetField<HoverHintController, HoverHint>("_hoverHintController") ?? hoverHintController;
                 _hoverHint.SetField("_hoverHintController", _hoverHintController);
                 _hoverAreaState = _hoverHint.GetComponent<HoverAreaState>();
                 _playCount = PreparePlayCount(levelStatsView, out var highScore);
                 _highScore = highScore;
                 _hoverHint.transform.SetAsLastSibling();
+#if !LEGATO_BEFORE_MULTIPLAYER
                 _hoverOrder = leaderboardViewController.gameObject.AddComponent<StatsHoverOrder>();
-                _hoverOrder.Initialize((RectTransform)levelStatsView.transform);
+                _hoverOrder.Initialize(levelStatsView);
+#endif
             }
             catch (Exception ex)
             {
@@ -86,7 +99,7 @@ namespace SongPlayHistory.UI
         private HoverHint PrepareHoverHint(RectTransform parent, LevelParamsPanel levelParamsPanel)
         {
             _logger.Debug("Preparing hover area for play history");
-            var template = levelParamsPanel.GetComponentsInChildren<RectTransform>().First(x => x.name == "NotesCount");
+            var template = levelParamsPanel.GetComponentsInChildren<RectTransform>(true).First(x => x.name == "NotesCount");
             var label = UObject.Instantiate(template, parent);
             label.name = "SPH HoverArea";
             label.MatchParent();
@@ -102,13 +115,14 @@ namespace SongPlayHistory.UI
             return hoverHint;
         }
 
-        private TMP_Text PreparePlayCount(LevelStatsView levelStatsView, out TMP_Text highScoreText)
+        private TMP_Text PreparePlayCount(RectTransform levelStatsView, out TMP_Text highScoreText)
         {
             _logger.Debug("Preparing extra level stats ui for play count");
-            var maxCombo = levelStatsView.GetComponentsInChildren<RectTransform>().First(x => x.name == "MaxCombo");
-            var highscore = levelStatsView.GetComponentsInChildren<RectTransform>().First(x => x.name == "Highscore");
-            var maxRank = levelStatsView.GetComponentsInChildren<RectTransform>().First(x => x.name == "MaxRank");
-            highScoreText = highscore.GetComponentsInChildren<TextMeshProUGUI>().First(x => x.name == "Value");
+            var fields = levelStatsView.GetComponentsInChildren<RectTransform>(true);
+            var maxCombo = fields.First(x => x.name == "MaxCombo");
+            var highscore = fields.First(x => x.name == "Highscore");
+            var maxRank = fields.First(x => x.name == "MaxRank");
+            highScoreText = highscore.GetComponentsInChildren<TextMeshProUGUI>(true).First(x => x.name == "Value");
 
             var playCount = UObject.Instantiate(maxCombo, levelStatsView.transform);
             playCount.name = "SPH PlayCount";
@@ -123,13 +137,13 @@ namespace SongPlayHistory.UI
             playCount.anchorMin = new Vector2(3 * w, .5f);
             playCount.anchorMax = new Vector2(4 * w, .5f);
                     
-            var title = playCount.GetComponentsInChildren<TextMeshProUGUI>().First(x => x.name == "Title");
+            var title = playCount.GetComponentsInChildren<TextMeshProUGUI>(true).First(x => x.name == "Title");
             // The text behind the title of the cloned maxCombo component is localized, so we need 
             // to destroy the localized component so that we can change its text to "Play Count", 
             // otherwise the localized text is retained in favour of ours
             UObject.Destroy(title.GetComponentInChildren<LocalizedTextMeshProUGUI>());
             title.text = "Play Count";
-            var text = playCount.GetComponentsInChildren<TextMeshProUGUI>().First(x => x.name == "Value");
+            var text = playCount.GetComponentsInChildren<TextMeshProUGUI>(true).First(x => x.name == "Value");
             return text;
         }
         
@@ -142,8 +156,13 @@ namespace SongPlayHistory.UI
             
             _difficultySubscription?.Dispose();
             _difficultySubscription = Legato.UI.DifficultySelection.Subscribe(_levelDetailViewController, OnDifficultyChanged);
+#if LEGATO_BEFORE_MULTIPLAYER
+            _levelDetailViewController.didPresentContentEvent -= OnContentChanged;
+            _levelDetailViewController.didPresentContentEvent += OnContentChanged;
+#else
             _levelDetailViewController.didChangeContentEvent -= OnContentChanged;
             _levelDetailViewController.didChangeContentEvent += OnContentChanged;
+#endif
             _resultsViewController.continueButtonPressedEvent -= OnPlayResultDismiss;
             _resultsViewController.continueButtonPressedEvent += OnPlayResultDismiss;
         }
@@ -152,31 +171,42 @@ namespace SongPlayHistory.UI
         {
             _difficultySubscription?.Dispose();
             _difficultySubscription = null;
+#if LEGATO_BEFORE_MULTIPLAYER
+            _levelDetailViewController.didPresentContentEvent -= OnContentChanged;
+#else
             _levelDetailViewController.didChangeContentEvent -= OnContentChanged;
+#endif
             _resultsViewController.continueButtonPressedEvent -= OnPlayResultDismiss;
             
             _cts?.Cancel();
             _cts?.Dispose();
             _cts = null;
+#if !LEGATO_BEFORE_MULTIPLAYER
             if (_hoverOrder != null) UObject.Destroy(_hoverOrder);
+#endif
         }
         
         private void OnDifficultyChanged(StandardLevelDetailViewController controller)
         {
-            UpdateUI(Legato.UI.DifficultySelection.Key(controller), controller.beatmapLevel);
+            var key = Legato.UI.DifficultySelection.Key(controller);
+#if LEGATO_BEFORE_MULTIPLAYER
+            if (key != null) UpdateUI(key, key.level);
+#else
+            UpdateUI(key, controller.beatmapLevel);
+#endif
         }
 
         private void OnContentChanged(StandardLevelDetailViewController controller, StandardLevelDetailViewController.ContentType contentType)
         {
             if (contentType == StandardLevelDetailViewController.ContentType.OwnedAndReady)
             {
-                UpdateUI(Legato.UI.DifficultySelection.Key(controller), controller.beatmapLevel);
+                OnDifficultyChanged(controller);
             }
         }
 
         private void OnPlayResultDismiss(ResultsViewController _)
         {
-            UpdateUI(Legato.UI.DifficultySelection.Key(_levelDetailViewController), _levelDetailViewController.beatmapLevel);
+            OnDifficultyChanged(_levelDetailViewController);
         }
 
         private void UpdateUI(BeatmapKey beatmapKey, BeatmapLevel? beatmap)

@@ -1,6 +1,13 @@
 ﻿using System;
 using SiraUtil.Logging;
 using Zenject;
+#if LEGATO_BEFORE_MULTIPLAYER
+using IGameEnergyCounter = GameEnergyCounter;
+using IScoreController = ScoreController;
+using GameplayNoteController = INoteController;
+#else
+using GameplayNoteController = NoteController;
+#endif
 
 namespace SongPlayHistory.SongPlayTracking
 {
@@ -40,14 +47,24 @@ namespace SongPlayHistory.SongPlayTracking
             _beatmapObjectManager.noteWasMissedEvent += OnNoteMiss;
         }
 
-        private void OnNoteCut(NoteController noteController, in NoteCutInfo noteCutInfo)
+#if LEGATO_BEFORE_MULTIPLAYER
+        private void OnNoteCut(GameplayNoteController noteController, NoteCutInfo noteCutInfo)
+#else
+        private void OnNoteCut(GameplayNoteController noteController, in NoteCutInfo noteCutInfo)
+#endif
         {
-            if (noteController.noteData.gameplayType != NoteData.GameplayType.Bomb) _notesPassed++;
+            CountNote(noteController);
         }
 
-        private void OnNoteMiss(NoteController noteController)
+        private void OnNoteMiss(GameplayNoteController noteController) => CountNote(noteController);
+
+        private void CountNote(GameplayNoteController noteController)
         {
+#if LEGATO_BEFORE_MULTIPLAYER
+            if (noteController.noteData.noteType is NoteType.NoteA or NoteType.NoteB) _notesPassed++;
+#else
             if (noteController.noteData.gameplayType != NoteData.GameplayType.Bomb) _notesPassed++;
+#endif
         }
 
         private void OnEnergyDidReach0()
@@ -61,9 +78,15 @@ namespace SongPlayHistory.SongPlayTracking
         internal ScoreRecord GetImmediateScoreData()
         {
             return new ScoreRecord(
+#if LEGATO_BEFORE_MULTIPLAYER
+                rawScore:_scoreController.prevFrameRawScore,
+                modifiedScore:_scoreController.prevFrameModifiedScore,
+                maxRawScore:(int)_scoreController.immediateMaxPossibleRawScore,
+#else
                 rawScore:_scoreController.multipliedScore, 
                 modifiedScore:_scoreController.modifiedScore, 
                 maxRawScore:_scoreController.immediateMaxPossibleMultipliedScore, 
+#endif
                 notesPassed:_notesPassed);
         }
 

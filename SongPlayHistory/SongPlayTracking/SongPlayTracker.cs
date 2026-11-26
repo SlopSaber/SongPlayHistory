@@ -34,10 +34,12 @@ internal class SongPlayTracker : IInitializable, IDisposable
     [InjectOptional]
     private readonly StandardLevelScenesTransitionSetupData? _standardTransitionData = null;
 
+#if !LEGATO_BEFORE_MULTIPLAYER
     // Use this instead of MultiplayerLevelScenesTransitionSetupDataSO to trigger result gathering
     // as soon as the player fail and/or becomes inactive, instead of waiting for return to lobby.
     [InjectOptional]
     private readonly IMultiplayerLevelEndActionsPublisher? _multiplayerLevelEndActions = null;
+#endif
     
     private PlayerLevelStatsData? _previousLevelStatsData = null;
 
@@ -56,11 +58,13 @@ internal class SongPlayTracker : IInitializable, IDisposable
             _standardTransitionData.didFinishEvent += OnStandardLevelDidFinish;
         }
 
+#if !LEGATO_BEFORE_MULTIPLAYER
         if (_multiplayerLevelEndActions != null)
         {
             _logger.Trace($"Type of multi end actions publisher from di is: {_multiplayerLevelEndActions.GetType()}");
             _multiplayerLevelEndActions.playerDidFinishEvent += OnMultiplayerLevelDidFinish;
         }
+#endif
 
         _previousLevelStatsData = CopyLevelStatsData(Legato.Gameplay.LevelStatisticsAccess.TryGet(_playerDataModel.playerData, Legato.Gameplay.GameplaySceneAccess.Key(_sceneSetupData)));
     }
@@ -73,10 +77,12 @@ internal class SongPlayTracker : IInitializable, IDisposable
             _standardTransitionData.didFinishEvent -= OnStandardLevelDidFinish;
         }
 
+#if !LEGATO_BEFORE_MULTIPLAYER
         if (_multiplayerLevelEndActions != null)
         {
             _multiplayerLevelEndActions.playerDidFinishEvent -= OnMultiplayerLevelDidFinish;
         }
+#endif
     }
 
     private void OnStandardLevelDidFinish(StandardLevelScenesTransitionSetupData? data, LevelCompletionResults? results)
@@ -91,6 +97,7 @@ internal class SongPlayTracker : IInitializable, IDisposable
         HandleLevelFinished(results, false, Legato.GameModes.IsParty(data));
     }
 
+#if !LEGATO_BEFORE_MULTIPLAYER
     private void OnMultiplayerLevelDidFinish(MultiplayerLevelCompletionResults? results)
     {
         _logger.Trace("Multi level finished");
@@ -102,6 +109,7 @@ internal class SongPlayTracker : IInitializable, IDisposable
 
         HandleLevelFinished(results.levelCompletionResults, true, false);
     }
+#endif
 
     private void HandleLevelFinished(LevelCompletionResults? results, bool isMulti, bool isParty)
     {
@@ -121,7 +129,16 @@ internal class SongPlayTracker : IInitializable, IDisposable
 
         var ssd = _siraSubmission.Tickets().Length > 0 || ScoreSubmission.Disabled || ScoreSubmission.ProlongedDisabled;
 
-        var extraData = new LevelCompletionResultsExtraData(_sceneSetupData, _scoreTracker.GetImmediateScoreData(), _scoreTracker.FailScoreRecord,
+        var score = _scoreTracker.GetImmediateScoreData();
+#if LEGATO_BEFORE_MULTIPLAYER
+        if (results.levelEndStateType == LevelCompletionResults.LevelEndStateType.Cleared)
+        {
+            var key = Legato.Gameplay.GameplaySceneAccess.Key(_sceneSetupData);
+            var maxScore = ScoreModel.MaxRawScoreForNumberOfNotes(Utils.NoodleScoring.GetNoteCount(key, key.beatmapData));
+            score = new ScoreRecord(results.rawScore, results.modifiedScore, maxScore, score.NotesPassed);
+        }
+#endif
+        var extraData = new LevelCompletionResultsExtraData(_sceneSetupData, score, _scoreTracker.FailScoreRecord,
             ssd, isMulti, isParty, _previousLevelStatsData);
 
         _extraCompletionDataManager.AddExtraData(results, extraData);

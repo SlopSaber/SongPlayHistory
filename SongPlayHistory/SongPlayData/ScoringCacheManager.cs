@@ -171,11 +171,17 @@ internal class ScoringCacheManager: IScoringCacheManager
             throw new Exception("Failed to get BeatmapData.");
         }
 
+#if LEGATO_BEFORE_MULTIPLAYER
+        var notesCount = NoodleScoring.GetNoteCount(beatmapKey, beatmapData);
+        var fullMaxScore = ScoreModel.MaxRawScoreForNumberOfNotes(notesCount);
+        const bool isV2Score = true;
+#else
         var scoringData = NoodleScoring.GetScoringData(beatmapKey, beatmapData);
         var notesCount = scoringData.cuttableNotesCount;
         var fullMaxScore = ScoreModel.ComputeMaxMultipliedScoreForBeatmap(scoringData);
         // we can use the original v2 scoring method to calculate the adjusted max score if there is no slider or burst
         var isV2Score = !scoringData.GetBeatmapDataItems<SliderData>(0).Any();
+#endif
         cancellationToken.ThrowIfCancellationRequested();
 
         var newCache = new LevelScoringCache
