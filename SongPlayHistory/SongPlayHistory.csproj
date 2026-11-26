@@ -27,8 +27,10 @@
       <Private>False</Private>
       <Publicize>True</Publicize>
     </Reference>
-    <Reference Include="BeatSaber.Multiplayer.Core" Private="false" />
-    <Reference Include="BeatSaber.ViewSystem">
+    <Reference Include="BeatSaber.Multiplayer.Core" Private="false"
+               Condition="Exists('$(BeatSaberDir)\Beat Saber_Data\Managed\BeatSaber.Multiplayer.Core.dll')" />
+    <Reference Include="BeatSaber.ViewSystem"
+               Condition="Exists('$(BeatSaberDir)\Beat Saber_Data\Managed\BeatSaber.ViewSystem.dll')">
       <Private>False</Private>
     </Reference>
     <Reference Include="BeatSaverVoting" HintPath="$(BeatSaberDir)\Plugins\BeatSaverVoting.dll">
