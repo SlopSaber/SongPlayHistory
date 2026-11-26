@@ -160,7 +160,7 @@
     <LegatoEnableBsmlSettings>true</LegatoEnableBsmlSettings>
     <LegatoManifestFile>manifest.json</LegatoManifestFile>
     <LegatoPackageVersion>0.1.2-chaos.32</LegatoPackageVersion>
-    <LegatoPackageVersion Condition="'$(LegatoTargetVersion)' == '1.11.1'">0.1.2-chaos.133</LegatoPackageVersion>
+    <LegatoPackageVersion Condition="'$(LegatoTargetVersion)' == '1.11.1'">0.1.2-chaos.134</LegatoPackageVersion>
     <LegatoEnableLegacyBeatmapLineClamp>true</LegatoEnableLegacyBeatmapLineClamp>
   </PropertyGroup>
   <ItemGroup>
