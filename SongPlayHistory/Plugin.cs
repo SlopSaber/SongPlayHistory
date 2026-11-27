@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
@@ -67,7 +67,7 @@ namespace SongPlayHistory
 #else
             zenjector.Install<SongPlayTrackingInstaller>(Location.MultiPlayer | Location.StandardPlayer);
 #endif
-            zenjector.Install<MenuInstaller>(Location.Menu);
+            zenjector.Install<Installers.MenuInstaller>(Location.Menu);
             zenjector.Install<AppInstaller>(Location.App, pluginConfig);
 
             Log.Info("Plugin initialized");
